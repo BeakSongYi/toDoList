@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List</title>
+    <style>
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        th { background-color: #f4f4f4; }
+    </style>
+</head>
+<body>
+
+<h1>📝 나의 할 일 목록</h1>
+
+<div th:if="${taskList.isEmpty()}">
+    <p>등록된 할 일이 없습니다. H2 콘솔에서 데이터를 넣어보세요!</p>
+</div>
+
+<table th:unless="${taskList.isEmpty()}">
+    <thead>
+    <tr>
+        <th>번호 (ID)</th>
+        <th>할 일 (Title)</th>
+        <th>설명</th>
+        <th>상태</th>
+        <th>생성일</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="task : ${taskList}">
+        <td th:text="${task.taskId}">1</td>
+        <td th:text="${task.title}">예시 제목</td>
+        <td th:text="${task.description}">예시 설명</td>
+        <td th:text="${task.status}">0</td>
+        <td th:text="${task.createdDt}">2024-02-03</td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
