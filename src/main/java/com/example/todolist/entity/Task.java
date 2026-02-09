@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -28,7 +29,7 @@ public class Task {
     private Integer categoryCd;
 
     @Column(name = "LIMIT_DATE") // 마감일시 (timestamp)
-    private LocalDateTime limitDate;
+    private LocalDate limitDate;
 
     @Column(name = "STATUS") // 상태 (int)
     private Integer status;
@@ -46,7 +47,7 @@ public class Task {
     }
 
     // 데이터 넣을 때 편하게 쓰기 위한 생성자 (ID, 생성/수정일 제외)
-    public Task(String title, String description, Integer prityCd, Integer categoryCd, LocalDateTime limitDate, Integer status) {
+    public Task(String title, String description, Integer prityCd, Integer categoryCd, LocalDate limitDate, Integer status) {
         this.title = title;
         this.description = description;
         this.prityCd = prityCd;
@@ -79,7 +80,7 @@ public class Task {
         this.categoryCd = categoryCd;
     }
 
-    public void setLimitDate(LocalDateTime limitDate) {
+    public void setLimitDate(LocalDate limitDate) {
         this.limitDate = limitDate;
     }
 
@@ -115,7 +116,7 @@ public class Task {
         return categoryCd;
     }
 
-    public LocalDateTime getLimitDate() {
+    public LocalDate getLimitDate() {
         return limitDate;
     }
 

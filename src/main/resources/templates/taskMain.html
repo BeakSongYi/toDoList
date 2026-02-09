@@ -1,42 +1,197 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
+    <!--import-->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/taskStyle.css}">
+    <!--import-->
     <meta charset="UTF-8">
     <title>To-Do List</title>
-    <style>
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
-        th { background-color: #f4f4f4; }
-    </style>
 </head>
+<script>
+    $(document).ready(function(){
+        /* 추가하기 */
+        $(".addTask").click(function(){
+            const currentCount = $(".task-card").length;
+
+            if(currentCount < 5) {
+                // 1. 템플릿 내용 가져오기
+                const template = document.querySelector('#taskTemplate');
+
+                // 2. 내용 복제 (true는 하위 요소까지 복사한다는 의미)
+                const clone = document.importNode(template.content, true);
+
+                // 3. 컨테이너에 추가
+                $("#taskContainer").append(clone);
+            } else {
+                alert("최대 5개까지만 추가할 수 있습니다.");
+            }
+
+            if($(".task-card").length > 0){
+                $('.empty-message').css('display', 'none');
+            } else{
+                $('.empty-message').css('display', '');
+            }
+        });
+        /* 저장버튼 */
+        $("#saveTask").click(function(){
+            if($(".task-card").length == 0){
+                alert("행을 추가해주세요");
+                return false;
+            }
+
+            let taskList = [];
+            $(".task-card").each(function() {
+                let task = {
+                    title: $(this).find("input[name='title']").val(),                   /* 제목 */
+                    description: $(this).find("input[name='description']").val(),       /* 설명 */
+                    prityCd: $(this).find("select[name='prityCd']").val(),              /* 우선순위 */
+                    categoryCd: $(this).find("select[name='categoryCd']").val(),        /* 카테고리 */
+                    limitDate: $(this).find("input[name='limitDate']").val()            /* 마감기한 */
+                };
+                taskList.push(task);
+            });
+
+            // AJAX로 JSON 전송
+            $.ajax({
+                url: "/tasks/saveTasks",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(taskList),
+                success: function(res) {
+                    alert("저장되었습니다!");
+                    location.reload();
+                }
+            });
+        });
+        /* 취소버튼 */
+        $(document).on("click", ".deleteTask", function(){
+            $(this).closest(".task-card").remove();
+
+            if($(".task-card").length > 0){
+                $('.empty-message').css('display', 'none');
+            } else{
+                $('.empty-message').css('display', '');
+            }
+        });
+    });
+</script>
 <body>
+<div class="header-container">
+    <div class="title-group">
+        <h1 class="main-title">📝 내 할 일</h1>
+        <p class="task-status" th:unless="${taskList.isEmpty()}">
+            <span th:text="${taskList.size()}">0</span>개의 할 일이 남았습니다.
+        </p>
+    </div>
 
-<h1>📝 나의 할 일 목록</h1>
-
-<div th:if="${taskList.isEmpty()}">
-    <p>등록된 할 일이 없습니다. H2 콘솔에서 데이터를 넣어보세요</p>
+    <div class="header-button-group">
+        <button class="addTask btn-top-add">
+            <span class="plus-icon">+</span> 추가
+        </button>
+        <button type="button" id="saveTask" class="btn-save">저장</button>
+    </div>
 </div>
 
-<table th:unless="${taskList.isEmpty()}">
-    <thead>
-    <tr>
-        <th>번호 (ID)</th>
-        <th>할 일 (Title)</th>
-        <th>설명</th>
-        <th>상태</th>
-        <th>생성일</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="task : ${taskList}">
-        <td th:text="${task.taskId}">1</td>
-        <td th:text="${task.title}">예시 제목</td>
-        <td th:text="${task.description}">예시 설명</td>
-        <td th:text="${task.status}">0</td>
-        <td th:text="${task.createdDt}">2024-02-03</td>
-    </tr>
-    </tbody>
-</table>
+<div th:if="${taskList.isEmpty()}" class="empty-message">
+    <p>등록된 할 일이 없습니다. 새로운 할 일을 추가해 보세요!</p>
+</div>
+<div id="taskContainer" class="task-list-container">
+    <div th:each="task : ${taskList}" class="task-card" style="margin-top: 20px;">
+        <form>
+            <div class="input-group">
+                <input type="text" class="input-title" name="title" th:value="${task.title}" placeholder="할 일 제목을 입력하세요.">
+                <input type="text" class="input-desc" name="description" th:value="${task.description}" placeholder="간단한 설명 추가">
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="task-footer">
+                <div class="options-container">
+                    <div class="select-wrapper">
+                        <label>우선순위</label>
+                        <select name="prityCd" class="custom-select">
+                            <option value="1" th:selected="${task.prityCd == 1}">낮음</option>
+                            <option value="2" th:selected="${task.prityCd == 2}">중간</option>
+                            <option value="3" th:selected="${task.prityCd == 3}">높음</option>
+                        </select>
+                    </div>
+
+                    <div class="select-wrapper">
+                        <label>카테고리</label>
+                        <select name="categoryCd" class="custom-select">
+                            <option value="1" th:selected="${task.categoryCd == 1}">개인</option>
+                            <option value="2" th:selected="${task.categoryCd == 2}">학습</option>
+                            <option value="3" th:selected="${task.categoryCd == 3}">건강</option>
+                            <option value="4" th:selected="${task.categoryCd == 4}">업무</option>
+                            <option value="5" th:selected="${task.categoryCd == 5}">기타</option>
+                        </select>
+                    </div>
+
+                    <div class="select-wrapper">
+                        <label>마감</label>
+                        <input type="date" name="limitDate" class="custom-date"
+                               th:value="${#temporals.format(task.limitDate, 'yyyy-MM-dd')}">
+                    </div>
+                </div>
+
+                <div class="button-container">
+                    <button type="button" class="deleteTask btn-cancel">삭제</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<template id="taskTemplate">
+    <div class="task-card" style="margin-top: 20px;">
+        <form>
+            <div class="input-group">
+                <input type="text" class="input-title" name="title" placeholder="할 일 제목을 입력하세요.">
+                <input type="text" class="input-desc" name="description" placeholder="간단한 설명 추가">
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="task-footer">
+                <div class="options-container">
+                    <div class="select-wrapper">
+                        <label>우선순위</label>
+                        <select name="prityCd" class="custom-select">
+                            <option value="1">낮음</option>
+                            <option value="2" selected>중간</option>
+                            <option value="3">높음</option>
+                        </select>
+                    </div>
+
+                    <div class="select-wrapper">
+                        <label>카테고리</label>
+                        <select name="categoryCd" class="custom-select">
+                            <option value="1">개인</option>
+                            <option value="2">학습</option>
+                            <option value="3">건강</option>
+                            <option value="4">업무</option>
+                            <option value="5">기타</option>
+                        </select>
+                    </div>
+
+                    <div class="select-wrapper">
+                        <label>마감</label>
+                        <input type="date" name="limitDate" class="custom-date" value="2026-01-29"> <!--datePicker로 바꿀 예정-->
+                    </div>
+                </div>
+
+                <div class="button-container">
+                    <button type="button" class="deleteTask btn-cancel">삭제</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</template>
+<div class="add-button-wrapper">
+    <button type="button" class="addTask btn-add-row">
+        행 추가 (최대 5개)
+    </button>
+</div>
 
 </body>
 </html>
